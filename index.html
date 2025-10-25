@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Examen Inglés — BALOTARIO (A1) — Interactivo</title>
+  <style>
+    :root{
+      --bg:#f6f9fc; --card:#ffffff; --accent:#0b74de; --ok:#13a44d; --bad:#d33;
+      --text:#1f2937;
+    }
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;padding:24px;background:var(--bg);color:var(--text);}
+    .container{max-width:1000px;margin:0 auto;}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+    header h1{font-size:20px;margin:0;}
+    .card{background:var(--card);border-radius:10px;padding:18px;box-shadow:0 6px 18px rgba(10,20,40,0.06);margin-bottom:14px;}
+    .meta{font-size:13px;color:#374151;margin-bottom:6px;}
+    .question{margin:12px 0;padding:12px;border-radius:8px;background:#fbfdff;border:1px solid rgba(15,40,80,0.03);}
+    .q-title{font-weight:600;margin-bottom:8px;}
+    .options label{display:block;margin:6px 0;padding:8px;border-radius:6px;cursor:pointer;border:1px solid transparent;}
+    .options input{margin-right:8px;}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+    button{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;}
+    button.secondary{background:#eef3fb;color:var(--accent);border:1px solid #d7e8ff;}
+    .result{margin-top:12px;padding:12px;border-radius:8px;background:#fff;border:1px solid rgba(0,0,0,0.04);}
+    .answers-list{margin-top:12px;}
+    .correct{background:rgba(19,164,77,0.08);border-left:4px solid var(--ok);padding:8px;border-radius:6px;margin-bottom:6px;}
+    .incorrect{background:rgba(211,51,51,0.06);border-left:4px solid var(--bad);padding:8px;border-radius:6px;margin-bottom:6px;}
+    .small{font-size:13px;color:#374151;}
+    footer{font-size:13px;color:#6b7280;margin-top:18px;text-align:center;}
+    @media (max-width:600px){body{padding:12px}.card{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="card" style="padding:10px;">
+        <strong>Examen interactivo — Inglés A1</strong><br>
+        <span class="small">Fuente: BALOTARIO EXAMEN DE INGLÉS — OCTUBRE 2025</span>
+      </div>
+      <div style="flex:1"></div>
+      <div class="card small" style="padding:10px;text-align:right;">
+        <div>Instrucciones:</div>
+        <div>Marca una opción por pregunta → Presiona <strong>Corregir examen</strong></div>
+      </div>
+    </header>
+
+    <main class="card" id="quizCard">
+      <div id="questions"></div>
+
+      <div class="controls">
+        <button id="gradeBtn">Corregir examen</button>
+        <button class="secondary" id="resetBtn">Borrar respuestas</button>
+        <button class="secondary" id="toggleAnswersBtn">Mostrar respuestas correctas</button>
+      </div>
+
+      <div id="resultArea" class="result" style="display:none;"></div>
+      <div id="answersArea" class="answers-list" style="display:none;"></div>
+    </main>
+
+    <footer>
+      Guarda este archivo y úsalo en tu PC o súbelo a GitHub Pages para compartirlo.
+    </footer>
+  </div>
+
+  <script>
+    // =========================
+    // Datos: preguntas + opciones + clave (índice 0..3)
+    // =========================
+    const quiz = [
+/* 1 */ {q:"1. The technician ______ already _____ the new circuit.", opts:["a) has installed","b) have installed","c) installed","d) is installing"], ans:0},
+/* 2 */ {q:"2. I can’t _______ my tools. Have you seen them?", opts:["a) find","b) finding","c) found","d) finds"], ans:0},
+/* 3 */ {q:"3. We can’t work without our safety ________.", opts:["a) gloves","b) glove","c) gloving","d) glove’s"], ans:0},
+/* 4 */ {q:"4. The workers _______ the machine yesterday.", opts:["a) repair","b) repaired","c) repairing","d) repairs"], ans:1},
+/* 5 */ {q:"5. I _______ an email to my client last night.", opts:["a) send","b) sending","c) sent","d) sends"], ans:2},
+/* 6 */ {q:"6. We will _______ the meeting at 9 a.m.", opts:["a) start","b) started","c) starts","d) starting"], ans:0},
+/* 7 */ {q:"7. The programmer ________ a new app for the company comercial brand.", opts:["a) created","b) creates","c) creating","d) create"], ans:0},
+/* 8 */ {q:"8. They happily _________ the documents before the deadline.", opts:["a) finishing","b) finishes","c) finish","d) finished"], ans:3},
+/* 9 */ {q:"9. A. Did you ______ the invoice to the supplier?  B. Yes, I did it an hour ago.", opts:["a) send","b) sent","c) sends","d) sending"], ans:0},
+/*10 */ {q:"10. You’re in a technical workshop. The instructor says: “Plug in the cable.” You should:", opts:["a) Connect it to the socket","b) Remove it","c) Cut it","d) Paint it"], ans:0},
+/*11 */ {q:"11. The electrician ________ the cables incorrectly. He needed to read the manual gently.", opts:["a) connect","b) connecting","c) connected","d) connects"], ans:2},
+/*12 */ {q:"12. We _______not _______ the production materials on time.", opts:["a) did / receive","b) did / received","c) do / received","d) didn’t / received"], ans:0},
+/*13 */ {q:"13. Where ______ you ________ your internship?", opts:["a) did / do","b) do / did","c) have / done","d) are / doing"], ans:0},
+/*14 */ {q:"14. They _______ all the machines before the external inspection.", opts:["a) check","b) checked","c) checking","d) checks"], ans:1},
+/*15 */ {q:"15. The accountant ________ come to work last week.", opts:["a) did","b) didn't","c) wasn't","d) don't"], ans:1},
+/*16 */ {q:"16. The students _________ the online test successfully.", opts:["a) complete","b) completed","c) completes","d) completing"], ans:1},
+/*17 */ {q:"17. In accounting, a ledger is ___.", opts:["a) a person who pays taxes","b) a book or file that records financial transactions","c) a receipt","d) a bank account"], ans:1},
+/*18 */ {q:"18. A server is used to ___.", opts:["a) prepare coffee","b) manage network data and resources","c) store printed files","d) fix electrical cables"], ans:1},
+/*19 */ {q:"19. A mechanical drawing shows __________ .", opts:["a) a list of materials","b) the design of a part or machine","c) only colors and shapes","d) a figure of a house"], ans:1},
+/*20 */ {q:"20. The accountant __________ the financial reports every month.", opts:["a) prepare","b) prepares","c) preparing","d) prepared"], ans:1},
+/*21 */ {q:"21.A. Are you _________to install the new software today?  B. Yes, I am.", opts:["a) going","b) go","c) will","d) did"], ans:0},
+/*22 */ {q:"22. I think technology _________ change more and more the job market trend.", opts:["a) was","b) is","c) will","d) has"], ans:2},
+/*23 */ {q:"23. I ________not attend the meeting because I’m sick.", opts:["a) will","b) am going to","c) did","d) have"], ans:1},
+/*24 */ {q:"24. He _________ probably arrive late to the office. He is having a parking problem.", opts:["a) will","b) has","c) did","d) are"], ans:0},
+/*25 */ {q:"25. The mechanic ________ test the components for the engine tomorrow.", opts:["a) is going to","b) will","c) was","d) have"], ans:0},
+/*26 */ {q:"26. The motor ___ automatically when the power is off.", opts:["a) stops","b) stop","c) stopped","d) stopping"], ans:0},
+/*27 */ {q:"27. She ___ in the Human Resources department.", opts:["a) work","b) works","c) working","d) worked"], ans:1},
+/*28 */ {q:"28. The new student _________ English twice a week.", opts:["a) study","b) studies","c) studied","d) studying"], ans:1},
+/*29 */ {q:"29. My family __________ to church every Sunday morning.", opts:["a) go","b) went","c) is going","d) goes"], ans:3},
+/*30 */ {q:"30. They ________ not using these machines anymore.", opts:["a) aren’t","b) do","c) didn’t","d) are"], ans:0},
+/*31 */ {q:"31. A “circuit breaker” is used to:", opts:["a) turn on computers","b) stop electrical current in emergencies","c) control network access","d) reduce voltage automatically"], ans:1},
+/*32 */ {q:"32. “Inventory control” means:", opts:["a) managing materials and products in stock","b) organizing workers’ schedules","c) sending emails to clients","d) repairing machines"], ans:0},
+/*33 */ {q:"33. In programming, a “bug” is:", opts:["a) a system error","b) a new software","c) a database","d) an input device"], ans:0},
+/*34 */ {q:"34. The “human resources department” deals with:", opts:["a) employee management","b) financial auditing","c) logistics","d) product sales"], ans:0},
+/*35 */ {q:"35. In mechatronics, “sensor” means:", opts:["a) a device that detects physical changes","b) a power generator","c) an electric motor","d) a resistor"], ans:0},
+/*36 */ {q:"36.The cable is ________ the wall and the table.", opts:["a) between","b) under","c) behind","d) in"], ans:0},
+/*37 */ {q:"37.The bank documents are ________ the drawer.", opts:["a) in","b) on","c) at","d) behind"], ans:0},
+/*38 */ {q:"38. The IT Department __________efficiently the new network.", opts:["a) installed","b) installs","c) installing","d) install"], ans:0},
+/*39 */ {q:"39. The company ________ a new and successful branch in Arequipa, Peru.", opts:["a) open","b) opened","c) opening","d) openning"], ans:1},
+/*40 */ {q:"40. I _________ my password yesterday, so I had to create a new one.", opts:["a) forgot","b) forget","c) forgetting","d) forgets"], ans:0},
+/*41 */ {q:"41. The operator _________ the wrong button. He caused an alarm attention in the street.", opts:["a) push","b) pushed","c) pushing","d) pushes"], ans:1},
+/*42 */ {q:"42. The machines __________ automatically.", opts:["a) work","b) works","c) working","d) worked"], ans:0},
+/*43 */ {q:"43. Do you _________ in the Human Resources office?", opts:["a) works","b) working","c) work","d) worked"], ans:2},
+/*44 */ {q:"44. The engineer ________ not design websites. She gives technical support to hardware problems.", opts:["a) does","b) do","c) is","d) did"], ans:0},
+/*45 */ {q:"45. My teacher always ________ to class on time.", opts:["a) come","b) comes","c) coming","d) came"], ans:1},
+/*46 */ {q:"46. The secretary ________ the phone calls in the morning.", opts:["a) answers","b) answer","c) answering","d) answered"], ans:0},
+/*47 */ {q:"47. We _________ in the testing laboratory twice a week.", opts:["a) work","b) works","c) worked","d) working"], ans:0},
+/*48 */ {q:"48. A. Where _________ you live?  B. I live in a house in the suburbs", opts:["a) does","b) do","c) are","d) did"], ans:1},
+/*49 */ {q:"49. In IT, “software” refers to:", opts:["a) physical parts of a computer","b) mechanical devices","c) computer programs","d) electrical tools"], ans:2},
+/*50 */ {q:"50. Does the software ________any errors?", opts:["a) have","b) has","c) having","d) had"], ans:0},
+/*51 */ {q:"51. The accountant __________ carefully  the balance at the end of every month.", opts:["a) check","b) checks","c) checked","d) checking"], ans:1},
+/*52 */ {q:"52. There isn’t ________ paper left in the printer.", opts:["a) any","b) some","c) a","d) few"], ans:0},
+/*53 */ {q:"53. Do you have __________ pen?", opts:["a) a","b) much","c) any","d) some"], ans:0},
+/*54 */ {q:"54. I need ________ information about the new project in the company.", opts:["a) any","b) some","c) many","d) few"], ans:1},
+/*55 */ {q:"55. In business, “supplier” means:", opts:["a) a person or company that provides goods","b) a worker","c) a manager","d) a consumer"], ans:0},
+/*56 */ {q:"56. A “client” is generally:", opts:["a) the person who buys services or products","b) the person who sells items","c) the person who offers goods and services","d) the designer"], ans:0},
+/*57 */ {q:"57. In IT, a “backup” is always:", opts:["a) a copy of data for protection","b) a hardware failure","c) a system update","d) a technical report"], ans:0},
+/*58 */ {q:"58. The “production line” is:", opts:["a) a process where goods are manufactured","b) a telephone line","c) a design team","d) an accounting system"], ans:0},
+/*59 */ {q:"59. A “Industrial technician” is a person who usually:", opts:["a) repairs or operates technical systems","b) writes reports","c) manages accounts","d) sells products"], ans:0},
+/*60 */ {q:"60. In electricity, a “fuse” protects:", opts:["a) circuits from overcurrent","b) cables from dust","c) software from viruses","d) batteries from heat"], ans:0},
+/*61 */ {q:"61. The main goal of “preventive maintenance” is:", opts:["a) to avoid machine failures","b) to repair broken parts","c) to reduce worker hours","d) to increase bills"], ans:0},
+/*62 */ {q:"62. In marketing, a “target market” means:", opts:["a) the group of consumers a company wants to reach","b) the product design team","c) the competitors","d) the sales department"], ans:0},
+/*63 */ {q:"63. A “database” is also called:", opts:["a) a collection of organized information","b) a type of cable","c) a financial program","d) a device for sound"], ans:0},
+/*64 */ {q:"64. “Entrepreneurship” means:", opts:["a) creating and managing new businesses","b) studying accounting","c) repairing machines","d) managing salaries"], ans:0},
+/*65 */ {q:"65. I promise I _______ send the email soon.", opts:["a) will","b) am going","c) did","d) was"], ans:0},
+/*66 */ {q:"66. The IT team _______ upgrade all systems this weekend.", opts:["a) will","b) are going to","c) were","d) was"], ans:0},
+/*67 */ {q:"67. Our boss ______ evaluate our performance next Friday.", opts:["a) will","b) was","c) have","d) did"], ans:0},
+/*68 */ {q:"68. What does “AC” stand for in electricity ?", opts:["a) Automatic Circuit","b) Alternating Current","c) Active Control","d) Applied Conductor"], ans:1},
+/*69 */ {q:"69. Every morning, the maintenance team _________all the electrical panels...", opts:["a) controls","b) checks","c) organizes","d) looks at"], ans:1},
+/*70 */ {q:"70. ...the manager compares prices from at least three __________", opts:["a) suppliers","b) customers","c) retailers","d) promoters"], ans:0},
+/*71 */ {q:"71. Would you like ________ some coffee?", opts:["a) having","b) to have","c) have","d) had"], ans:1},
+/*72 */ {q:"72. I would ________ to visit The Great Wall of China someday.", opts:["a) like","b) liking","c) likes","d) liked"], ans:0},
+/*73 */ {q:"73. What would you do if the system failed?", opts:["a) I reset it.","b) I will reset it.","c) I would reset it.","d) I reset it yesterday."], ans:2},
+/*74 */ {q:"74. Would you help me with this report ?", opts:["a) Yes, I would.","b) Yes, I will do.","c) Yes, I can.","d) Yes, I did."], ans:2},
+/*75 */ {q:"75. _________your hands before touching the circuit.", opts:["a) Washed","b) Wash","c) Washing","d) To wash"], ans:1},
+/*76 */ {q:"76. Don’t ________ the button until the light turns green.", opts:["a) press","b) pressed","c) presses","d) pressing"], ans:0},
+/*77 */ {q:"77. Please _________ the file before closing the window.", opts:["a) saving","b) saves","c) save","d) saved"], ans:2},
+/*78 */ {q:"78. _________ careful when you open that bottle.", opts:["a) Is","b) Be","c) Are","d) Being"], ans:1},
+/*79 */ {q:"79. Let’s _________ a short break before the next activity.", opts:["a) take","b) taking","c) took","d) to take"], ans:0},
+/*80 */ {q:"80. Can you ________ the project details to the team?", opts:["a) explain","b) explaining","c) explained","d) explains"], ans:0},
+/*81 */ {q:"81. She can’t _______ the files because the computer is off.", opts:["a) open","b) opens","c) opened","d) opening"], ans:0},
+/*82 */ {q:"82. Can we use this equipment now? Yes, you _______.", opts:["a) can","b) could","c) are","d) may not"], ans:0},
+/*83 */ {q:"83. We ______ never _______ a project like this before.", opts:["a) did see","b) have /seen","c) see","d) saw"], ans:1},
+/*84 */ {q:"84. My supervisor _______ just ______ the production report.", opts:["a) has/ finished","b) have/ finished","c) finished","d) finish"], ans:0},
+/*85 */ {q:"85. Please ___ the lights when you leave the lab.", opts:["a) turn on","b) turn off","c) take out","d) set up"], ans:1},
+/*86 */ {q:"86. The system will ___ if we restart it now.", opts:["a) go up","b) come on","c) shut down","d) look after"], ans:1},
+/*87 */ {q:"87. We need to ___ the problem before the meeting.", opts:["a) figure out","b) take over","c) run into","d) turn up"], ans:0},
+/*88 */ {q:"88. The technician will ________ the machine to check the motor.", opts:["a) look for","b) take apart","c) put on","d) give back"], ans:1},
+/*89 */ {q:"89. Please ___ the report after you finish it.", opts:["a) turn up","b) turn in","c) get off","d) run away"], ans:1},
+/*90 */ {q:"90. In business, “HR” stands for:", opts:["a) Human Relations","b) Human Resources","c) High Risk","d) Hourly Report"], ans:1},
+/*91 */ {q:"91. “Wi-Fi” allows users to:", opts:["a) Connect without cables","b) Work without computers","c) Install hard drives","d) Clean monitors"], ans:0},
+/*92 */ {q:"92. “AI” is an abbreviation for:", opts:["a) Artificial Intelligence","b) Automatic Information","c) Artificial Internet","d) Active Integration"], ans:0},
+/*93 */ {q:"93. The accountant must _________ all expenses before sending the report.", opts:["a) register","b) verify","c) connect","d) actívate"], ans:1},
+/*94 */ {q:"94. The IT department performs a full system backup every Friday mainly to:", opts:["a) reduce electricity consumption","b) protect data from possible loss or damage","c) install new applications automatically","d) delete temporary internet files"], ans:1},
+/*95 */ {q:"95. The company decided to ______ new management software.", opts:["a) install","b) design","c) produce","d) check"], ans:0},
+/*96 */ {q:"96.What tool is used to tighten or loosen bolts?", opts:["a) Screwdriver","b) Wrench","c) Pliers","d) Tester"], ans:1},
+/*97 */ {q:"97. The technician is going to replace the old cable. What does he need?", opts:["a) A document","b) A hammer","c) A wire cutter","d) A keyboard"], ans:2},
+/*98 */ {q:"98. ...Every Friday, the technicians perform a complete data ___________ to avoid losing important information.", opts:["a) information","b) configuration","c) backup","d) copy"], ans:2},
+/*99 */ {q:"99. Which verb is similar to “turn on”?", opts:["a) Power off","b) Connect","c) Switch off","d) Shut down"], ans:1},
+/*100*/ {q:"100. The operator can’t start the scanner because the system ________.", opts:["a) updates","b) is off","c) works","d) record"], ans:1}
+    ];
+
+    // =========================
+    // RENDER QUESTIONS
+    // =========================
+    const questionsDiv = document.getElementById('questions');
+
+    quiz.forEach((item, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'question';
+      const title = document.createElement('div');
+      title.className = 'q-title';
+      title.textContent = item.q;
+      wrap.appendChild(title);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'options';
+      item.opts.forEach((opt, i) => {
+        const id = `q${idx}_opt${i}`;
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.innerHTML = `<input type="radio" name="q${idx}" id="${id}" value="${i}"> ${opt}`;
+        optsDiv.appendChild(label);
+      });
+
+      wrap.appendChild(optsDiv);
+      questionsDiv.appendChild(wrap);
+    });
+
+    // =========================
+    // LOGICA DE CORRECCION
+    // =========================
+    const gradeBtn = document.getElementById('gradeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultArea = document.getElementById('resultArea');
+    const answersArea = document.getElementById('answersArea');
+    const toggleAnswersBtn = document.getElementById('toggleAnswersBtn');
+
+    function gradeQuiz(){
+      let score = 0;
+      const total = quiz.length;
+      const userAnswers = [];
+      for(let i=0;i<quiz.length;i++){
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const val = selected ? parseInt(selected.value,10) : null;
+        userAnswers.push(val);
+        if(val === quiz[i].ans) score++;
+      }
+
+      const percent = Math.round((score/total)*100);
+      resultArea.style.display = 'block';
+      resultArea.innerHTML = `<strong>Resultado:</strong> ${score} / ${total} puntos — <strong>${percent}%</strong>`;
+
+      // Mostrar lista con explicación visual de correctas/incorrectas
+      answersArea.style.display = 'block';
+      answersArea.innerHTML = '<h3 class="small">Respuestas correctas</h3>';
+      for(let i=0;i<quiz.length;i++){
+        const correctIdx = quiz[i].ans;
+        const correctText = quiz[i].opts[correctIdx];
+        const user = userAnswers[i];
+        const userText = (user === null) ? '(sin responder)' : quiz[i].opts[user];
+        const node = document.createElement('div');
+        node.className = (user === correctIdx) ? 'correct' : 'incorrect';
+        node.innerHTML = `<strong>${i+1}.</strong> ${quiz[i].q} <div class="small">Tu respuesta: ${userText} — Respuesta correcta: ${correctText}</div>`;
+        answersArea.appendChild(node);
+      }
+
+      // Scroll to result
+      resultArea.scrollIntoView({behavior:'smooth'});
+    }
+
+    function resetQuiz(){
+      document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+      resultArea.style.display='none';
+      answersArea.style.display='none';
+    }
+
+    let answersVisible = false;
+    function toggleAnswers(){
+      answersVisible = !answersVisible;
+      if(!answersVisible){
+        // hide highlights: we will not auto-show, but we can show the concise list
+        answersArea.style.display='none';
+        toggleAnswersBtn.textContent = 'Mostrar respuestas correctas';
+      } else {
+        // Build short list of correct options (if not already graded, build here)
+        answersArea.style.display='block';
+        answersArea.innerHTML = '<h3 class="small">Respuestas correctas (solo clave)</h3>';
+        quiz.forEach((q, i) => {
+          const correctIdx = q.ans;
+          const correctText = q.opts[correctIdx];
+          const div = document.createElement('div');
+          div.className = 'correct';
+          div.innerHTML = `<strong>${i+1}.</strong> ${correctText}`;
+          answersArea.appendChild(div);
+        });
+        toggleAnswersBtn.textContent = 'Ocultar respuestas correctas';
+        answersArea.scrollIntoView({behavior:'smooth'});
+      }
+    }
+
+    gradeBtn.addEventListener('click', gradeQuiz);
+    resetBtn.addEventListener('click', resetQuiz);
+    toggleAnswersBtn.addEventListener('click', toggleAnswers);
+
+  </script>
+</body>
+</html>
